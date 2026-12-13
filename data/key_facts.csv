@@ -1,0 +1,16 @@
+id,label,value,unit,as_of,source
+lme_cash,LME official cash copper price,12007,US$ per tonne,2026-12-11,Westmetall (LME official prices)
+budget_price,Copper price when the 2027 budget revenue was set,14850,US$ per tonne,2026-11,PwC Zambia 2027 Budget Bulletin
+royalty_budget,Mineral royalties budgeted for 2027,22.0,ZMW billion,2026-11,PwC Zambia 2027 Budget Bulletin
+target_2031,Government copper production target for 2031,3000000,tonnes,2026,Ministry of Mines and Minerals Development
+pwc_capacity,All known and committed projects at full capacity (PwC best case),1785200,tonnes per year,2025-12,PwC Zambia Mining Report 2025
+mining_power_share,"Mining share of recorded electricity use, 2025",63.3,%,2025,Energy Regulation Board 2025 Statistical Bulletin (via SMM)
+hydro_share,"Hydropower share of installed generation capacity, end-2025",77.11,%,2025,Energy Regulation Board 2025 Statistical Bulletin (via SMM)
+power_deficit,Estimated electricity deficit,1381,MW,2025,PwC Zambia Mining Report 2025
+jobs_direct,Direct mining jobs today,56000,jobs,2025-09,World Bank
+jobs_potential,Direct mining jobs if production targets are met,200000,jobs,2025-09,World Bank
+world_total_2024,"World copper mine production, 2024",23000,thousand tonnes,2024,"US Geological Survey, Mineral Commodity Summaries 2026"
+zambia_usgs_2024,"Zambia copper mine production, 2024 (USGS table)",823,thousand tonnes,2024,"US Geological Survey, Mineral Commodity Summaries 2026"
+gdp_2025,"Zambia GDP, 2025",28879806220,US$,2025,World Bank (NY.GDP.MKTP.CD)
+mining_rev_h1_2026,"Mining tax revenue, first half of 2026",10,ZMW billion,2026-06,PwC Zambia 2027 Budget Bulletin
+mining_rev_h1_2025,"Mining tax revenue, first half of 2025",4,ZMW billion,2025-06,PwC Zambia 2027 Budget Bulletin

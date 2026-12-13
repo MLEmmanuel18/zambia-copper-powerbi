@@ -1,0 +1,51 @@
+table WorldBank
+	lineageTag: 32730e15-a7ca-0bf0-686e-a8d4a3a46ab9
+
+	column Year
+		dataType: int64
+		formatString: "0"
+		lineageTag: cc130329-9862-675b-1c8c-e13e5df84c49
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column Value
+		dataType: double
+		lineageTag: 3b11bbdb-cd29-dfb8-40ca-371c0c409bd3
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = User
+
+	column Indicator
+		dataType: string
+		lineageTag: 7fb0c499-0836-ec0c-ee0c-6c504df6bba8
+		summarizeBy: none
+		sourceColumn: Indicator
+
+		annotation SummarizationSetBy = User
+
+	column Measure
+		dataType: string
+		lineageTag: be700b65-942e-ad32-33c1-096380798f3a
+		summarizeBy: none
+		sourceColumn: Measure
+
+		annotation SummarizationSetBy = User
+
+	partition WorldBank = m
+		mode: import
+		source =
+				let
+				    Indicators = {"TX.VAL.MMTL.ZS.UN", "NY.GDP.MKTP.CD", "PA.NUS.FCRF"},
+				    Tables     = List.Transform(Indicators, each fnWorldBank(_)),
+				    Combined   = Table.Combine(Tables),
+				    Labelled   = Table.AddColumn(Combined, "Measure", each
+				                     if [Indicator] = "TX.VAL.MMTL.ZS.UN" then "Metals share of goods exports (%)"
+				                     else if [Indicator] = "NY.GDP.MKTP.CD" then "GDP (US$)"
+				                     else "Kwacha per US$ (annual average)", type text)
+				in
+				    Labelled
+
+	annotation PBI_ResultType = Table

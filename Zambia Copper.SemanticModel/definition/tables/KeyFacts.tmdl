@@ -1,0 +1,57 @@
+table KeyFacts
+	lineageTag: 869e3ddc-f4e0-0763-2fd4-c594e877971f
+
+	column id
+		dataType: string
+		lineageTag: 4cbc0748-2dee-04a8-4c04-b6409bff649f
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = User
+
+	column label
+		dataType: string
+		lineageTag: d02e3223-f555-8ca4-768c-8a2259c64468
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = User
+
+	column value
+		dataType: double
+		lineageTag: 681fd8e5-eec3-798e-c799-fc5bcfe72cee
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	column unit
+		dataType: string
+		lineageTag: 066acbeb-0692-f0d6-b4f7-ead6fa55f997
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = User
+
+	column as_of
+		dataType: string
+		lineageTag: 5f25c435-2f6c-0fe6-22fd-07b19db9c4b1
+		summarizeBy: none
+		sourceColumn: as_of
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: a2877009-cd3c-f280-29e5-ae93c5a063af
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	partition KeyFacts = m
+		mode: import
+		source =
+				fnLoadCsv("key_facts.csv", {{"id", type text}, {"label", type text}, {"value", type number}, {"unit", type text}, {"as_of", type text}, {"source", type text}})
+
+	annotation PBI_ResultType = Table

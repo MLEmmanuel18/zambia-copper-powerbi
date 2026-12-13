@@ -1,0 +1,76 @@
+{
+  "name": "Zambia Copper",
+  "dataColors": [
+    "#B87333",
+    "#2F6690",
+    "#3A7D44",
+    "#8C6D46",
+    "#D9A441",
+    "#6B7280",
+    "#7A4E2D",
+    "#9BB7D4"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2328",
+  "tableAccent": "#B87333",
+  "good": "#2E7D32",
+  "neutral": "#B7791F",
+  "bad": "#B42318",
+  "maximum": "#B87333",
+  "center": "#E9CBA7",
+  "minimum": "#FBF4EC",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Light",
+      "fontSize": 28,
+      "color": "#1F2328"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#1F2328"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#1F2328"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#57606A"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E4E7EB"
+              }
+            },
+            "radius": 8
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ]
+      }
+    }
+  }
+}

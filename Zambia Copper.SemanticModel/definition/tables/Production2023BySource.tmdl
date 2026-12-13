@@ -1,0 +1,34 @@
+table Production2023BySource
+	lineageTag: d5dacd34-7067-86a0-f2b4-e46046ad2332
+
+	column source
+		dataType: string
+		lineageTag: 7cd38007-c1fc-28ed-46a8-016ee4a0dc74
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	column tonnes
+		dataType: double
+		formatString: "#,0"
+		lineageTag: 6a509cdd-1df2-032d-00ba-41e33584c1c2
+		summarizeBy: none
+		sourceColumn: tonnes
+
+		annotation SummarizationSetBy = User
+
+	column what_it_counts
+		dataType: string
+		lineageTag: 70133600-56ba-408f-2e89-1adcc2b72a19
+		summarizeBy: none
+		sourceColumn: what_it_counts
+
+		annotation SummarizationSetBy = User
+
+	partition Production2023BySource = m
+		mode: import
+		source =
+				fnLoadCsv("production_2023_by_source.csv", {{"source", type text}, {"tonnes", type number}, {"what_it_counts", type text}})
+
+	annotation PBI_ResultType = Table

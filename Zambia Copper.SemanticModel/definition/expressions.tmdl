@@ -1,0 +1,40 @@
+expression DataFolder = "https://raw.githubusercontent.com/MLEmmanuel18/zambia-copper-powerbi/main/data/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: f3c58aa5-55c9-a9f8-d443-553b72045466
+
+	annotation PBI_ResultType = Text
+
+expression fnLoadCsv =
+		(fileName as text, columnTypes as list) as table =>
+		let
+		    Path     = DataFolder & fileName,
+		    Raw      = if Text.StartsWith(DataFolder, "http") then Web.Contents(Path) else File.Contents(Path),
+		    Source   = Csv.Document(Raw, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    NoBlanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+		    Typed    = Table.TransformColumnTypes(NoBlanks, columnTypes, "en-US")
+		in
+		    Typed
+	lineageTag: 95dbac43-5533-455a-bf03-bea58da96330
+
+	annotation PBI_ResultType = Function
+
+expression fnWorldBank =
+		(indicator as text) as table =>
+		let
+		    Source   = Json.Document(
+		                   Web.Contents(
+		                       "https://api.worldbank.org/v2/",
+		                       [RelativePath = "country/ZMB/indicator/" & indicator,
+		                        Query = [format = "json", per_page = "200", date = "2000:2030"]])),
+		    Records  = Source{1},
+		    AsTable  = Table.FromList(Records, Splitter.SplitByNothing(), {"r"}),
+		    Expanded = Table.ExpandRecordColumn(AsTable, "r", {"date", "value"}, {"Year", "Value"}),
+		    Tagged   = Table.AddColumn(Expanded, "Indicator", each indicator, type text),
+		    Typed    = Table.TransformColumnTypes(Tagged, {{"Year", Int64.Type}, {"Value", type number}}),
+		    HasValue = Table.SelectRows(Typed, each [Value] <> null)
+		in
+		    HasValue
+	lineageTag: 2fa73e93-c3be-0dbe-0a14-0ef407f4de54
+
+	annotation PBI_ResultType = Function
+

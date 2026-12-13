@@ -1,0 +1,462 @@
+table _Measures
+	lineageTag: 66032ea1-6fbc-19b4-4351-493c4c225760
+
+	measure 'Latest JanSep Year' =
+			CALCULATE ( MAX ( ProductionJanSep[year] ), REMOVEFILTERS ( ProductionJanSep ) )
+		formatString: "0"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: e3eb11a0-0d72-9466-5e9c-8d171201ff5a
+
+	measure 'Output JanSep Latest' =
+			VAR y = [Latest JanSep Year]
+			RETURN
+			    CALCULATE ( SUM ( ProductionJanSep[tonnes] ), REMOVEFILTERS ( ProductionJanSep ), ProductionJanSep[year] = y )
+		formatString: "#,0"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: fea6ddb1-8a1a-33a0-51a5-91647708acc4
+
+	measure 'Output JanSep Prior' =
+			VAR y = [Latest JanSep Year] - 1
+			RETURN
+			    CALCULATE ( SUM ( ProductionJanSep[tonnes] ), REMOVEFILTERS ( ProductionJanSep ), ProductionJanSep[year] = y )
+		formatString: "#,0"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: 2d51fd09-9a87-4adc-640b-f9826724c1a0
+
+	measure 'Output JanSep Change %' =
+			VAR r = DIVIDE ( [Output JanSep Latest], [Output JanSep Prior] )
+			RETURN IF ( NOT ISBLANK ( r ), r - 1 )
+		formatString: "+0.0%;-0.0%;0.0%"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: 459ef066-36f6-9a5d-694a-099c2d9d9785
+
+	measure 'Avg Price JanSep Latest' =
+			VAR y = [Latest JanSep Year]
+			RETURN
+			    AVERAGEX (
+			        FILTER ( ALL ( CopperPrice ), YEAR ( CopperPrice[Month] ) = y && MONTH ( CopperPrice[Month] ) <= 9 ),
+			        CopperPrice[PriceUSD]
+			    )
+		formatString: "$#,0"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: 7450d6af-ff13-91a1-2457-021aa2fa9643
+
+	measure 'Avg Price JanSep Prior' =
+			VAR y = [Latest JanSep Year] - 1
+			RETURN
+			    AVERAGEX (
+			        FILTER ( ALL ( CopperPrice ), YEAR ( CopperPrice[Month] ) = y && MONTH ( CopperPrice[Month] ) <= 9 ),
+			        CopperPrice[PriceUSD]
+			    )
+		formatString: "$#,0"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: 47e8d3d8-f9d9-ead8-0d0e-37b66206fc75
+
+	measure 'Avg Price JanSep Change %' =
+			VAR r = DIVIDE ( [Avg Price JanSep Latest], [Avg Price JanSep Prior] )
+			RETURN IF ( NOT ISBLANK ( r ), r - 1 )
+		formatString: "+0.0%;-0.0%;0.0%"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: 5a30e591-3d37-434c-602e-722dd5c6327c
+
+	measure 'Value JanSep Latest USD' =
+			[Output JanSep Latest] * [Avg Price JanSep Latest]
+		formatString: "$#,0"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: c51c9634-5b64-c502-e03e-8bf2988f4cb0
+
+	measure 'Value JanSep Prior USD' =
+			[Output JanSep Prior] * [Avg Price JanSep Prior]
+		formatString: "$#,0"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: cce7aeb1-a9e9-0048-32d0-af1187bab58d
+
+	measure 'Value JanSep Change USD' =
+			[Value JanSep Latest USD] - [Value JanSep Prior USD]
+		formatString: "+$#,0;-$#,0;$0"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: 3c81876d-4ffb-b707-0220-42e444b92108
+
+	measure 'Price Share of Value Gain %' =
+			VAR t0 = [Output JanSep Prior]
+			VAR t1 = [Output JanSep Latest]
+			VAR p0 = [Avg Price JanSep Prior]
+			VAR p1 = [Avg Price JanSep Latest]
+			VAR PriceEffect = t0 * ( p1 - p0 )
+			VAR VolumeEffect = ( t1 - t0 ) * p1
+			RETURN DIVIDE ( PriceEffect, PriceEffect + VolumeEffect )
+		formatString: "0%"
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: c9814fad-13dd-9047-da59-2ab1a96df391
+
+	measure Headline =
+			"Between January and September " & [Latest JanSep Year]
+			    & ", copper output changed by " & FORMAT ( [Output JanSep Change %], "+0.0%;-0.0%" )
+			    & " while the copper price averaged " & FORMAT ( [Avg Price JanSep Change %], "+0.0%;-0.0%" )
+			    & " on a year earlier. About " & FORMAT ( [Price Share of Value Gain %], "0%" )
+			    & " of the rise in the value of that copper came from the higher price."
+		displayFolder: "1 Jan-Sep comparison"
+		lineageTag: 7a23e5e0-f61b-c33f-3fff-242a9c9f129e
+
+	measure 'Latest Price Month' =
+			CALCULATE ( MAX ( CopperPrice[Month] ), REMOVEFILTERS ( CopperPrice ) )
+		formatString: "mmmm yyyy"
+		displayFolder: "2 Copper price"
+		lineageTag: c29366ae-2ffb-0de5-a4e6-c03613dacd98
+
+	measure 'Latest Monthly Price' =
+			VAR m = [Latest Price Month]
+			RETURN
+			    CALCULATE ( MAX ( CopperPrice[PriceUSD] ), REMOVEFILTERS ( CopperPrice ), CopperPrice[Month] = m )
+		formatString: "$#,0"
+		displayFolder: "2 Copper price"
+		lineageTag: bf1f1c80-43a7-2b16-e5e2-f977f799e1c3
+
+	measure 'Price YoY %' =
+			VAR m = [Latest Price Month]
+			VAR mPrev = EDATE ( m, -12 )
+			VAR prior =
+			    CALCULATE ( MAX ( CopperPrice[PriceUSD] ), REMOVEFILTERS ( CopperPrice ), CopperPrice[Month] = mPrev )
+			RETURN IF ( NOT ISBLANK ( prior ), DIVIDE ( [Latest Monthly Price], prior ) - 1 )
+		formatString: "+0.0%;-0.0%;0.0%"
+		displayFolder: "2 Copper price"
+		lineageTag: 9d167c28-8265-6a04-04e8-a239a9d04755
+
+	measure 'Record Monthly Price' =
+			CALCULATE ( MAX ( CopperPrice[PriceUSD] ), REMOVEFILTERS ( CopperPrice ) )
+		formatString: "$#,0"
+		displayFolder: "2 Copper price"
+		lineageTag: bbe4455d-49e4-8fa2-08e1-4e80a0bf807a
+
+	measure 'LME Cash Price' =
+			CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "lme_cash" )
+		formatString: "$#,0"
+		displayFolder: "2 Copper price"
+		lineageTag: b321ac78-efc3-9513-cb6f-8e2e863b86f2
+
+	measure 'LME vs Latest Month %' =
+			VAR r = DIVIDE ( [LME Cash Price], [Latest Monthly Price] )
+			RETURN IF ( NOT ISBLANK ( r ), r - 1 )
+		formatString: "+0.0%;-0.0%;0.0%"
+		displayFolder: "2 Copper price"
+		lineageTag: 7994e941-4605-d2e8-600b-afec28a23644
+
+	measure 'Budget Copper Price' =
+			CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "budget_price" )
+		formatString: "$#,0"
+		displayFolder: "2 Copper price"
+		lineageTag: 22bfc461-1a0d-2b13-e92e-6250a089508d
+
+	measure 'LME Below Budget %' =
+			VAR r = DIVIDE ( [LME Cash Price], [Budget Copper Price] )
+			RETURN IF ( NOT ISBLANK ( r ), 1 - r )
+		formatString: "0.0%"
+		displayFolder: "2 Copper price"
+		lineageTag: 33517194-ab06-5966-bb30-dd29130e3ad4
+
+	measure 'Projected Output 2026' =
+			CALCULATE ( SUM ( Production[tonnes] ), REMOVEFILTERS ( Production ), Production[status] = "projection" )
+		formatString: "#,0"
+		displayFolder: "3 Price sensitivity"
+		lineageTag: c33d7c37-78f4-40a5-314f-4dde7a103284
+
+	measure 'GDP Latest USD' =
+			VAR y =
+			    CALCULATE ( MAX ( WorldBank[Year] ), REMOVEFILTERS ( WorldBank ), WorldBank[Indicator] = "NY.GDP.MKTP.CD" )
+			RETURN
+			    CALCULATE ( MAX ( WorldBank[Value] ), REMOVEFILTERS ( WorldBank ), WorldBank[Indicator] = "NY.GDP.MKTP.CD", WorldBank[Year] = y )
+		formatString: "$#,0"
+		displayFolder: "3 Price sensitivity"
+		lineageTag: dfdac913-908e-e32b-78f9-527aa88096f5
+
+	measure 'Value of 1000 Price Move USD' =
+			[Projected Output 2026] * 1000
+		formatString: "$#,0"
+		displayFolder: "3 Price sensitivity"
+		lineageTag: a5b68fad-65c0-6153-e54d-f1c6b38daf95
+
+	measure 'Value of 1000 Price Move % of GDP' =
+			DIVIDE ( [Value of 1000 Price Move USD], [GDP Latest USD] )
+		formatString: "0.0%"
+		displayFolder: "3 Price sensitivity"
+		lineageTag: 13a09836-8c09-1419-9a7a-76ff7c6bfef8
+
+	measure 'Actual First Year' =
+			CALCULATE ( MIN ( Production[year] ), REMOVEFILTERS ( Production ), Production[status] = "actual" )
+		formatString: "0"
+		displayFolder: "4 Output and the 2031 target"
+		lineageTag: 8082aeb0-698b-ce75-549b-cd06d94d3634
+
+	measure 'Actual Last Year' =
+			CALCULATE ( MAX ( Production[year] ), REMOVEFILTERS ( Production ), Production[status] = "actual" )
+		formatString: "0"
+		displayFolder: "4 Output and the 2031 target"
+		lineageTag: 08a5a1b3-dfd9-3315-25fd-b3eb448d696b
+
+	measure 'Output First Year' =
+			VAR y = [Actual First Year]
+			RETURN CALCULATE ( SUM ( Production[tonnes] ), REMOVEFILTERS ( Production ), Production[year] = y )
+		formatString: "#,0"
+		displayFolder: "4 Output and the 2031 target"
+		lineageTag: 4a375adf-d109-7d7f-d028-24f86058fa98
+
+	measure 'Output Last Year' =
+			VAR y = [Actual Last Year]
+			RETURN CALCULATE ( SUM ( Production[tonnes] ), REMOVEFILTERS ( Production ), Production[year] = y )
+		formatString: "#,0"
+		displayFolder: "4 Output and the 2031 target"
+		lineageTag: 18f69ea7-df08-a7f1-d5a8-fe130baae7b7
+
+	measure 'Historic CAGR' =
+			VAR n = [Actual Last Year] - [Actual First Year]
+			RETURN IF ( n > 0, ( [Output Last Year] / [Output First Year] ) ^ ( 1 / n ) - 1 )
+		formatString: "0.0%"
+		displayFolder: "4 Output and the 2031 target"
+		lineageTag: 200ff724-3bcf-8483-fe8c-fe58b9cb8f14
+
+	measure 'Target 2031' =
+			CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "target_2031" )
+		formatString: "#,0"
+		displayFolder: "4 Output and the 2031 target"
+		lineageTag: cca7d32c-2911-9fab-c439-63949a9ecf33
+
+	measure 'Needed CAGR' =
+			VAR n = 2031 - [Actual Last Year]
+			RETURN IF ( n > 0, ( [Target 2031] / [Output Last Year] ) ^ ( 1 / n ) - 1 )
+		formatString: "0.0%"
+		displayFolder: "4 Output and the 2031 target"
+		lineageTag: 57e55a61-a550-fc58-8812-1e9f79a43996
+
+	measure 'Output 2031 at Recent Pace' =
+			[Output Last Year] * ( 1 + [Historic CAGR] ) ^ ( 2031 - [Actual Last Year] )
+		formatString: "#,0"
+		displayFolder: "4 Output and the 2031 target"
+		lineageTag: 38c73aa9-e0f4-178f-2b76-21fe5dc24245
+
+	measure 'PwC Capacity Case' =
+			CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "pwc_capacity" )
+		formatString: "#,0"
+		displayFolder: "4 Output and the 2031 target"
+		lineageTag: ceb8a440-6770-696d-096d-2ff8eb230e44
+
+	measure 'DRC Growth Multiple' =
+			VAR y0 = CALCULATE ( MIN ( ZambiaVsDRC[year] ), REMOVEFILTERS ( ZambiaVsDRC ) )
+			VAR y1 = CALCULATE ( MAX ( ZambiaVsDRC[year] ), REMOVEFILTERS ( ZambiaVsDRC ) )
+			RETURN
+			    DIVIDE (
+			        CALCULATE ( SUM ( ZambiaVsDRC[drc_kt] ), REMOVEFILTERS ( ZambiaVsDRC ), ZambiaVsDRC[year] = y1 ),
+			        CALCULATE ( SUM ( ZambiaVsDRC[drc_kt] ), REMOVEFILTERS ( ZambiaVsDRC ), ZambiaVsDRC[year] = y0 )
+			    )
+		formatString: "0.0""x"""
+		displayFolder: "5 Comparisons"
+		lineageTag: 95d1e641-7006-a439-80ba-6640e27f042e
+
+	measure 'Zambia Growth Same Period %' =
+			VAR y0 = CALCULATE ( MIN ( ZambiaVsDRC[year] ), REMOVEFILTERS ( ZambiaVsDRC ) )
+			VAR y1 = CALCULATE ( MAX ( ZambiaVsDRC[year] ), REMOVEFILTERS ( ZambiaVsDRC ) )
+			VAR r =
+			    DIVIDE (
+			        CALCULATE ( SUM ( ZambiaVsDRC[zambia_kt] ), REMOVEFILTERS ( ZambiaVsDRC ), ZambiaVsDRC[year] = y1 ),
+			        CALCULATE ( SUM ( ZambiaVsDRC[zambia_kt] ), REMOVEFILTERS ( ZambiaVsDRC ), ZambiaVsDRC[year] = y0 )
+			    )
+			RETURN IF ( NOT ISBLANK ( r ), r - 1 )
+		formatString: "+0%;-0%;0%"
+		displayFolder: "5 Comparisons"
+		lineageTag: 92dbfeb4-259c-393b-b68e-3a4770e010ee
+
+	measure 'Zambia Share of World Output' =
+			DIVIDE (
+			    CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "zambia_usgs_2024" ),
+			    CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "world_total_2024" )
+			)
+		formatString: "0.0%"
+		displayFolder: "5 Comparisons"
+		lineageTag: caa7fcb5-e21b-c8bb-9e9e-48593247a1f8
+
+	measure 'FQM Share 2025' =
+			DIVIDE (
+			    CALCULATE ( SUM ( Producers2025[tonnes] ), REMOVEFILTERS ( Producers2025 ), Producers2025[owner] = "First Quantum Minerals" ),
+			    CALCULATE ( SUM ( Producers2025[tonnes] ), REMOVEFILTERS ( Producers2025 ), Producers2025[kind] = "total" )
+			)
+		formatString: "0%"
+		displayFolder: "5 Comparisons"
+		lineageTag: ac91eb7c-6bac-46b2-7300-ac80bc22a0af
+
+	measure 'Metals Share of Exports' =
+			DIVIDE ( CALCULATE ( AVERAGE ( WorldBank[Value] ), WorldBank[Indicator] = "TX.VAL.MMTL.ZS.UN" ), 100 )
+		formatString: "0%"
+		displayFolder: "6 Economy"
+		lineageTag: 1340d1ae-3339-69cc-3900-8986ab2fe75e
+
+	measure 'Metals Share Avg Since 2006' =
+			DIVIDE (
+			    CALCULATE ( AVERAGE ( WorldBank[Value] ), REMOVEFILTERS ( WorldBank ), WorldBank[Indicator] = "TX.VAL.MMTL.ZS.UN", WorldBank[Year] >= 2006 ),
+			    100
+			)
+		formatString: "0%"
+		displayFolder: "6 Economy"
+		lineageTag: 0206ca92-b486-550e-010b-fb9ba759582f
+
+	measure 'Mining Tax Share 2024' =
+			DIVIDE ( CALCULATE ( MAX ( MiningTax[share_pct] ), REMOVEFILTERS ( MiningTax ), MiningTax[year] = 2024 ), 100 )
+		formatString: "0.0%"
+		displayFolder: "6 Economy"
+		lineageTag: 5478e733-e793-486c-e374-e73cd9b6d5e1
+
+	measure 'Mining Tax 2025 K Million' =
+			CALCULATE ( MAX ( MiningTax[mining_tax_k_mn] ), REMOVEFILTERS ( MiningTax ), MiningTax[year] = 2025 )
+		formatString: """K""#,0"" million"""
+		displayFolder: "6 Economy"
+		lineageTag: e0d499b1-3bbd-315a-f18b-dd2f32308be3
+
+	measure 'Mining Revenue H1 2025 K bn' =
+			CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "mining_rev_h1_2025" )
+		formatString: """K""0.0""bn"""
+		displayFolder: "6 Economy"
+		lineageTag: c45dac13-e945-4dc7-344c-0b1ea4b10e2e
+
+	measure 'Mining Revenue H1 2026 K bn' =
+			CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "mining_rev_h1_2026" )
+		formatString: """K""0.0""bn"""
+		displayFolder: "6 Economy"
+		lineageTag: 64ae557e-994f-d423-b84f-d3b727ad26e6
+
+	measure 'Royalties Budget 2027 K bn' =
+			CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "royalty_budget" )
+		formatString: """K""0.0""bn"""
+		displayFolder: "6 Economy"
+		lineageTag: 09133ed9-da0e-e788-3421-040df0340142
+
+	measure 'Mining Share of Electricity' =
+			DIVIDE ( CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "mining_power_share" ), 100 )
+		formatString: "0.0%"
+		displayFolder: "6 Economy"
+		lineageTag: c422086a-067b-5717-04ba-c08a58e8d0a1
+
+	measure 'Hydro Share of Capacity' =
+			DIVIDE ( CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "hydro_share" ), 100 )
+		formatString: "0%"
+		displayFolder: "6 Economy"
+		lineageTag: bf4ff2ac-1a19-ab8d-afa8-49a3f45861c8
+
+	measure 'Mining Jobs Today' =
+			CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "jobs_direct" )
+		formatString: "#,0"
+		displayFolder: "6 Economy"
+		lineageTag: 02d87835-bdb8-dae3-4c60-f0f94fa55c54
+
+	measure 'Mining Jobs Potential' =
+			CALCULATE ( MAX ( KeyFacts[value] ), KeyFacts[id] = "jobs_potential" )
+		formatString: "#,0"
+		displayFolder: "6 Economy"
+		lineageTag: 114b6a68-6d64-41eb-e35a-c7186b3a7e6e
+
+	measure 'Output Gap 2023 t' =
+			CALCULATE ( MAX ( Production2023BySource[tonnes] ), REMOVEFILTERS ( Production2023BySource ) )
+			    - CALCULATE ( MIN ( Production2023BySource[tonnes] ), REMOVEFILTERS ( Production2023BySource ) )
+		formatString: "#,0"
+		displayFolder: "7 Data quality"
+		lineageTag: 581b92d2-7a8c-9b0b-98ac-03718dede74e
+
+	measure 'Output Gap 2023 %' =
+			DIVIDE (
+			    [Output Gap 2023 t],
+			    CALCULATE ( MIN ( Production2023BySource[tonnes] ), REMOVEFILTERS ( Production2023BySource ) )
+			)
+		formatString: "0%"
+		displayFolder: "7 Data quality"
+		lineageTag: c05d4fb9-6887-ff90-41af-15c7a469ad99
+
+	measure 'Copper Price USD' =
+			AVERAGE ( CopperPrice[PriceUSD] )
+		formatString: "$#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: 31f9213f-5ec3-de19-e09c-33f0d4fd7c09
+
+	measure 'LME Line' =
+			IF ( NOT ISBLANK ( [Copper Price USD] ), [LME Cash Price] )
+		formatString: "$#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: 63f278de-dd24-5078-379a-f4018194556d
+
+	measure 'Production Tonnes' =
+			SUM ( Production[tonnes] )
+		formatString: "#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: 8cc15e0c-feb2-dcfd-1525-391ee87b1c34
+
+	measure 'Zambia kt' =
+			SUM ( ZambiaVsDRC[zambia_kt] )
+		formatString: "#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: f56d82b6-52e4-8365-735b-67d7b052abaa
+
+	measure 'DR Congo kt' =
+			SUM ( ZambiaVsDRC[drc_kt] )
+		formatString: "#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: 08d28f00-37a1-4b3b-498d-0f270dcdd327
+
+	measure 'Producer Tonnes' =
+			SUM ( ProducerShares[Tonnes] )
+		formatString: "#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: 9c9c3ada-e498-2fdb-21b2-83c7722cdb1b
+
+	measure 'Producer Share' =
+			SUM ( ProducerShares[Share] )
+		formatString: "0%"
+		displayFolder: "8 Chart helpers"
+		lineageTag: 7a827052-be13-f933-b6cd-4beddd089b80
+
+	measure 'Metals Share Avg Line' =
+			IF ( NOT ISBLANK ( [Metals Share of Exports] ), [Metals Share Avg Since 2006] )
+		formatString: "0%"
+		displayFolder: "8 Chart helpers"
+		lineageTag: 8f0caf58-8f4b-da06-b561-8dbaeefe502b
+
+	measure 'Path Actual' =
+			SUM ( Paths2031[Actual] )
+		formatString: "#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: aca79ae9-eae5-5042-f501-4567b19e79f3
+
+	measure 'Path Recent Pace' =
+			SUM ( Paths2031[Recent pace] )
+		formatString: "#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: f358d2e2-35c0-eb37-a739-1023106b2c5e
+
+	measure 'Path Needed' =
+			SUM ( Paths2031[Needed for 3 Mt] )
+		formatString: "#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: adc28804-fa53-931d-4619-65c6be87d5d5
+
+	measure 'Path PwC' =
+			SUM ( Paths2031[All known projects (PwC)] )
+		formatString: "#,0"
+		displayFolder: "8 Chart helpers"
+		lineageTag: d72d4e53-6801-ff03-08cd-7b45d17a24a8
+
+	measure 'Sensitivity Text' =
+			"Every US$1,000 a tonne move in the copper price changes the yearly value of Zambia's copper by about "
+			    & FORMAT ( [Value of 1000 Price Move USD] / 1e9, "$0.00" ) & "bn, or "
+			    & FORMAT ( [Value of 1000 Price Move % of GDP], "0.0%" ) & " of GDP."
+		displayFolder: "8 Chart helpers"
+		lineageTag: 74bc3b0f-e9b9-3694-52b6-75709b93a8bc
+
+	column Placeholder
+		dataType: string
+		lineageTag: 0fc8fb0c-1c14-78a4-ccc2-417a7d5417de
+		summarizeBy: none
+		sourceColumn: Placeholder
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})
+
+	annotation PBI_ResultType = Table

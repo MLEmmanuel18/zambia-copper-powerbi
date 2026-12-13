@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "fnLoadCsv", "fnWorldBank", "CopperPrice", "WorldBank", "Production", "ProductionJanSep", "Producers2025", "ZambiaVsDRC", "MiningTax", "Kwacha2026", "Pipeline", "Production2023BySource", "KeyFacts", "Sources", "_Measures"]
+
+ref table Production
+ref table ProductionJanSep
+ref table Producers2025
+ref table ZambiaVsDRC
+ref table MiningTax
+ref table Kwacha2026
+ref table Pipeline
+ref table Production2023BySource
+ref table KeyFacts
+ref table Sources
+ref table CopperPrice
+ref table WorldBank
+ref table Paths2031
+ref table ProducerShares
+ref table _Measures
+

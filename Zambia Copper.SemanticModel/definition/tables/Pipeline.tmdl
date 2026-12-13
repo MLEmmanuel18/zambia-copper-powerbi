@@ -1,0 +1,49 @@
+table Pipeline
+	lineageTag: aeaeaec5-1b4e-6b88-122f-10ad96a8de72
+
+	column project
+		dataType: string
+		lineageTag: 1d7ee08c-209a-96a0-133e-53e278cecbc4
+		summarizeBy: none
+		sourceColumn: project
+
+		annotation SummarizationSetBy = User
+
+	column owner
+		dataType: string
+		lineageTag: b300ff92-be2f-326a-3a92-c2769eb5dcc1
+		summarizeBy: none
+		sourceColumn: owner
+
+		annotation SummarizationSetBy = User
+
+	column what_it_adds
+		dataType: string
+		lineageTag: 05fcbeca-6c86-0b6f-202a-658ef452c120
+		summarizeBy: none
+		sourceColumn: what_it_adds
+
+		annotation SummarizationSetBy = User
+
+	column timing
+		dataType: string
+		lineageTag: c9f003e0-d099-2a7b-92e3-91ca49013c87
+		summarizeBy: none
+		sourceColumn: timing
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: 5db5f038-6cf6-a3e0-cfa7-e9443a222ed1
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	partition Pipeline = m
+		mode: import
+		source =
+				fnLoadCsv("pipeline.csv", {{"project", type text}, {"owner", type text}, {"what_it_adds", type text}, {"timing", type text}, {"source", type text}})
+
+	annotation PBI_ResultType = Table

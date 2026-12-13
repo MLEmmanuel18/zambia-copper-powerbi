@@ -1,0 +1,58 @@
+table Sources
+	lineageTag: fb61758d-0f0f-da4b-a867-c3d5a46c16a7
+
+	column item
+		dataType: string
+		lineageTag: f4b45f84-8fca-bdba-5a65-b231b368b60b
+		summarizeBy: none
+		sourceColumn: item
+
+		annotation SummarizationSetBy = User
+
+	column supports
+		dataType: string
+		lineageTag: f4b2b236-bc9b-4399-a6fc-cf7b1f696543
+		summarizeBy: none
+		sourceColumn: supports
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: 30308637-462b-93d2-c92f-999ad1c26782
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	column url
+		dataType: string
+		lineageTag: cabf4376-56bf-de88-339c-2317a3384271
+		summarizeBy: none
+		sourceColumn: url
+		dataCategory: WebUrl
+
+		annotation SummarizationSetBy = User
+
+	column check
+		dataType: string
+		lineageTag: d00328ee-976f-3c22-a4b8-a5b352131f08
+		summarizeBy: none
+		sourceColumn: check
+
+		annotation SummarizationSetBy = User
+
+	column note
+		dataType: string
+		lineageTag: 03993637-f9d6-ec45-fa1c-99164d3ce438
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = User
+
+	partition Sources = m
+		mode: import
+		source =
+				fnLoadCsv("sources.csv", {{"item", type text}, {"supports", type text}, {"source", type text}, {"url", type text}, {"check", type text}, {"note", type text}})
+
+	annotation PBI_ResultType = Table

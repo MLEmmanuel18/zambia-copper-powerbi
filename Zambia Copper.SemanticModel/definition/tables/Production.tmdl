@@ -1,0 +1,43 @@
+table Production
+	lineageTag: 756d97bb-256b-8580-d4d7-1ee0c547804e
+
+	column year
+		dataType: int64
+		formatString: "0"
+		lineageTag: 462751e3-e890-0905-ba3a-fa0955623b53
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column tonnes
+		dataType: double
+		formatString: "#,0"
+		lineageTag: 7ebe643e-8a2c-e569-6941-61e74f338e74
+		summarizeBy: none
+		sourceColumn: tonnes
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 64949c90-6243-6940-4ee7-872e136080bf
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: c91dad1c-e042-5c96-96e2-1f9b86999a74
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	partition Production = m
+		mode: import
+		source =
+				fnLoadCsv("production_annual.csv", {{"year", Int64.Type}, {"tonnes", type number}, {"status", type text}, {"source", type text}})
+
+	annotation PBI_ResultType = Table

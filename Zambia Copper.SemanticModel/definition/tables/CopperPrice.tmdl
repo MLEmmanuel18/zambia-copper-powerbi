@@ -1,0 +1,40 @@
+table CopperPrice
+	lineageTag: 97669bde-eceb-d608-dfcd-8c13c811e228
+
+	column Month
+		dataType: dateTime
+		formatString: "mmm yyyy"
+		lineageTag: fc887fe7-efaa-b1b4-407b-4ed0ddcde494
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PriceUSD
+		dataType: double
+		formatString: "$#,0"
+		lineageTag: 48a36fcb-53f8-ae87-5fad-b360faf217b6
+		summarizeBy: none
+		sourceColumn: PriceUSD
+
+		annotation SummarizationSetBy = User
+
+	partition CopperPrice = m
+		mode: import
+		source =
+				let
+				    Source   = Csv.Document(
+				                   Web.Contents("https://fred.stlouisfed.org/graph/fredgraph.csv",
+				                       [Query = [id = "PCOPPUSDM", cosd = "2000-01-01"]]),
+				                   [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Cols     = Table.ColumnNames(Promoted),
+				    Renamed  = Table.RenameColumns(Promoted, {{Cols{0}, "Month"}, {Cols{1}, "PriceUSD"}}),
+				    Valid    = Table.SelectRows(Renamed, each [PriceUSD] <> "." and [PriceUSD] <> "" and [PriceUSD] <> null),
+				    Typed    = Table.TransformColumnTypes(Valid, {{"Month", type date}, {"PriceUSD", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

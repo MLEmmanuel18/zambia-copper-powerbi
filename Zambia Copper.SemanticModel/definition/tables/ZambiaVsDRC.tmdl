@@ -1,0 +1,44 @@
+table ZambiaVsDRC
+	lineageTag: da0e4ee9-47cc-9400-7fbc-65df2892039a
+
+	column year
+		dataType: int64
+		formatString: "0"
+		lineageTag: ad24a641-b0d7-aadc-0779-a2ff048dfc00
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column zambia_kt
+		dataType: double
+		formatString: "#,0"
+		lineageTag: 077bad42-650f-0b16-d450-cc6c3cd4a57d
+		summarizeBy: none
+		sourceColumn: zambia_kt
+
+		annotation SummarizationSetBy = User
+
+	column drc_kt
+		dataType: double
+		formatString: "#,0"
+		lineageTag: f2cdd7f1-2139-6235-5092-63f064c01e0b
+		summarizeBy: none
+		sourceColumn: drc_kt
+
+		annotation SummarizationSetBy = User
+
+	column usgs_edition
+		dataType: string
+		lineageTag: c5a8e556-cfa7-362f-b321-6566696f52c7
+		summarizeBy: none
+		sourceColumn: usgs_edition
+
+		annotation SummarizationSetBy = User
+
+	partition ZambiaVsDRC = m
+		mode: import
+		source =
+				fnLoadCsv("zambia_vs_drc_usgs.csv", {{"year", Int64.Type}, {"zambia_kt", type number}, {"drc_kt", type number}, {"usgs_edition", type text}})
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,50 @@
+table Producers2025
+	lineageTag: 4714baed-5905-2ee3-107b-69e6eb35fb2c
+
+	column producer
+		dataType: string
+		lineageTag: 57a74da0-5e94-9f81-063b-6c49666762e8
+		summarizeBy: none
+		sourceColumn: producer
+
+		annotation SummarizationSetBy = User
+
+	column owner
+		dataType: string
+		lineageTag: ea43785b-a0c7-0160-44c8-a97cf95965e5
+		summarizeBy: none
+		sourceColumn: owner
+
+		annotation SummarizationSetBy = User
+
+	column tonnes
+		dataType: double
+		formatString: "#,0"
+		lineageTag: 203858e7-e5bc-8c07-35ed-5cae0945bd1f
+		summarizeBy: none
+		sourceColumn: tonnes
+
+		annotation SummarizationSetBy = User
+
+	column kind
+		dataType: string
+		lineageTag: 0fd377d1-39a7-242e-8073-f356d7c10612
+		summarizeBy: none
+		sourceColumn: kind
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: b101cee9-f3f8-3ef3-c077-6c81b9523f48
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	partition Producers2025 = m
+		mode: import
+		source =
+				fnLoadCsv("producers_2025.csv", {{"producer", type text}, {"owner", type text}, {"tonnes", type number}, {"kind", type text}, {"source", type text}})
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,57 @@
+table ProducerShares
+	lineageTag: 895ed224-a05f-76fb-b8d0-f1234c4b7513
+
+	column Producer
+		dataType: string
+		isNameInferred
+		lineageTag: dac3a9c8-3e2c-d0e3-95ec-69150a81317d
+		summarizeBy: none
+		sourceColumn: [Producer]
+
+		annotation SummarizationSetBy = User
+
+	column Owner
+		dataType: string
+		isNameInferred
+		lineageTag: 6892075e-ea5c-3cbf-5023-51802589111e
+		summarizeBy: none
+		sourceColumn: [Owner]
+
+		annotation SummarizationSetBy = User
+
+	column Tonnes
+		dataType: double
+		formatString: "#,0"
+		isNameInferred
+		lineageTag: e6bf9eb0-36f2-c097-aefb-9c5ef0a36823
+		summarizeBy: none
+		sourceColumn: [Tonnes]
+
+		annotation SummarizationSetBy = User
+
+	column Share
+		dataType: double
+		formatString: "0%"
+		isNameInferred
+		lineageTag: df244d75-c850-4e11-c8f9-9f1c1102491c
+		summarizeBy: none
+		sourceColumn: [Share]
+
+		annotation SummarizationSetBy = User
+
+	partition ProducerShares = calculated
+		mode: import
+		source =
+				VAR Total =
+				    CALCULATE ( SUM ( Producers2025[tonnes] ), Producers2025[kind] = "total" )
+				VAR Mines =
+				    SELECTCOLUMNS (
+				        FILTER ( Producers2025, Producers2025[kind] = "mine" ),
+				        "Producer", Producers2025[producer],
+				        "Owner", Producers2025[owner],
+				        "Tonnes", Producers2025[tonnes]
+				    )
+				VAR Rest =
+				    ROW ( "Producer", "Everyone else", "Owner", "Other producers", "Tonnes", Total - SUMX ( Mines, [Tonnes] ) )
+				RETURN
+				    ADDCOLUMNS ( UNION ( Mines, Rest ), "Share", DIVIDE ( [Tonnes], Total ) )

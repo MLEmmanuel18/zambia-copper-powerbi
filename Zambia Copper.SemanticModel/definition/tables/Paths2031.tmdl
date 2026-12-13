@@ -1,0 +1,79 @@
+table Paths2031
+	lineageTag: b41c36e6-c8a1-f57f-ee14-3e5a05847d7b
+
+	column Year
+		dataType: int64
+		formatString: "0"
+		isNameInferred
+		lineageTag: 06d828ec-ce7b-1d4a-2cab-abf823aea0c6
+		summarizeBy: none
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = User
+
+	column Actual
+		dataType: double
+		formatString: "#,0"
+		isNameInferred
+		lineageTag: e0a3211c-802b-8c7d-9a00-6ebdb3449485
+		summarizeBy: none
+		sourceColumn: [Actual]
+
+		annotation SummarizationSetBy = User
+
+	column 'Recent pace'
+		dataType: double
+		formatString: "#,0"
+		isNameInferred
+		lineageTag: 977a560b-dbb4-5bb3-a64a-fb970d5e92d3
+		summarizeBy: none
+		sourceColumn: [Recent pace]
+
+		annotation SummarizationSetBy = User
+
+	column 'Needed for 3 Mt'
+		dataType: double
+		formatString: "#,0"
+		isNameInferred
+		lineageTag: 0f7b14fb-6791-e706-7c15-e583c3ba1a29
+		summarizeBy: none
+		sourceColumn: [Needed for 3 Mt]
+
+		annotation SummarizationSetBy = User
+
+	column 'All known projects (PwC)'
+		dataType: double
+		formatString: "#,0"
+		isNameInferred
+		lineageTag: 3f79071d-d110-3728-4518-ec2f4b94281e
+		summarizeBy: none
+		sourceColumn: [All known projects (PwC)]
+
+		annotation SummarizationSetBy = User
+
+	partition Paths2031 = calculated
+		mode: import
+		source =
+				VAR FirstY = [Actual First Year]
+				VAR BaseY  = [Actual Last Year]
+				VAR BaseT  = [Output Last Year]
+				VAR Hist   = [Historic CAGR]
+				VAR Need   = [Needed CAGR]
+				VAR Cap    = [PwC Capacity Case]
+				RETURN
+				    SELECTCOLUMNS (
+				        GENERATESERIES ( FirstY, 2031, 1 ),
+				        "Year", [Value],
+				        "Actual",
+				            VAR y = [Value]
+				            RETURN
+				                CALCULATE (
+				                    SUM ( Production[tonnes] ),
+				                    REMOVEFILTERS ( Production ),
+				                    Production[year] = y,
+				                    Production[status] = "actual"
+				                ),
+				        "Recent pace", IF ( [Value] >= BaseY, BaseT * ( 1 + Hist ) ^ ( [Value] - BaseY ) ),
+				        "Needed for 3 Mt", IF ( [Value] >= BaseY, BaseT * ( 1 + Need ) ^ ( [Value] - BaseY ) ),
+				        "All known projects (PwC)", IF ( [Value] >= BaseY, Cap )
+				    )

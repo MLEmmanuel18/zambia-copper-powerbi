@@ -1,0 +1,45 @@
+table Kwacha2026
+	lineageTag: 376afe21-ed35-8bae-d95a-cdf325777815
+
+	column date
+		dataType: dateTime
+		formatString: "d mmm yyyy"
+		lineageTag: 8fd834d2-4d83-b1da-bd97-667886f84959
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column label
+		dataType: string
+		lineageTag: f77f7e4b-375f-b787-631e-f552a1c8ea09
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = User
+
+	column zmw_per_usd
+		dataType: double
+		formatString: "0.00"
+		lineageTag: 648ba9b7-e9a5-0b1d-d223-5074cc7b0cdc
+		summarizeBy: none
+		sourceColumn: zmw_per_usd
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: 659119d5-04d0-000d-d8e3-99d81ad4c9ee
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	partition Kwacha2026 = m
+		mode: import
+		source =
+				fnLoadCsv("kwacha_2026.csv", {{"date", type date}, {"label", type text}, {"zmw_per_usd", type number}, {"source", type text}})
+
+	annotation PBI_ResultType = Table

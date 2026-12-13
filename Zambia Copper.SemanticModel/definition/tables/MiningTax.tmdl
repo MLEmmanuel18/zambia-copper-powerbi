@@ -1,0 +1,52 @@
+table MiningTax
+	lineageTag: 2fe813b9-d949-d93b-71e0-363db19bdf7a
+
+	column year
+		dataType: int64
+		formatString: "0"
+		lineageTag: 289360e8-9919-531a-7b61-cd00b9dc5a39
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column share_pct
+		dataType: double
+		formatString: "0.0"
+		lineageTag: 4da6311c-1ccc-0520-2217-569bdd5cab09
+		summarizeBy: none
+		sourceColumn: share_pct
+
+		annotation SummarizationSetBy = User
+
+	column basis
+		dataType: string
+		lineageTag: e7a6bfd8-6d65-531a-8d54-29dca73c9935
+		summarizeBy: none
+		sourceColumn: basis
+
+		annotation SummarizationSetBy = User
+
+	column mining_tax_k_mn
+		dataType: double
+		formatString: "#,0.0"
+		lineageTag: 1a4b03ec-4044-a1cd-61f5-90c38e571ea9
+		summarizeBy: none
+		sourceColumn: mining_tax_k_mn
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: 1168b5fd-0c1b-25b6-2b8a-379c3685dad3
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	partition MiningTax = m
+		mode: import
+		source =
+				fnLoadCsv("mining_tax_share_zra.csv", {{"year", Int64.Type}, {"share_pct", type number}, {"basis", type text}, {"mining_tax_k_mn", type number}, {"source", type text}})
+
+	annotation PBI_ResultType = Table
