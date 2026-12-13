@@ -39,6 +39,7 @@ The full report is also in [`Zambia Copper.pdf`](Zambia%20Copper.pdf).
 - **Power Query:** a `DataFolder` parameter, a `fnLoadCsv` function used by every CSV table, and a `fnWorldBank` function for the API.
 - **Model:** 15 tables, 63 DAX measures in 8 display folders, and 2 calculated tables (`Paths2031` for the three paths to 2031, `ProducerShares` for mine shares). No relationships: each visual reads one table, and measures filter their own table.
 - **Checks:** every key measure was compared with a list of expected values, and every visual's fields were checked against the model.
+- **Workflow:** I used Claude Code to generate the project files from a research kit of sourced data, Power Query functions and DAX measures. I then refreshed and reviewed the report in Power BI Desktop, and the layout went through two rounds of fixes before the final export.
 
 ## Open it
 
